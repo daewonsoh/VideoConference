@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>화상회의 웹앱 사용자 설명서</title>
+  <style>
+    :root {
+      --bg-900: #111827;
+      --bg-800: #1f2937;
+      --bg-700: #374151;
+      --bg-600: #4b5563;
+      --blue-600: #2563eb;
+      --blue-500: #3b82f6;
+      --red-600: #dc2626;
+      --green-600: #16a34a;
+      --yellow-600: #ca8a04;
+      --purple-600: #9333ea;
+      --orange-600: #ea580c;
+      --text-white: #ffffff;
+      --text-gray-300: #d1d5db;
+      --text-gray-400: #9ca3af;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #1e3a5f 100%);
+      color: #e2e8f0;
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    /* ─── Layout ─── */
+    .page-wrapper {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ─── Left TOC sidebar ─── */
+    .toc-sidebar {
+      width: 280px;
+      min-width: 280px;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.97);
+      border-right: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .toc-sidebar-header {
+      padding: 20px 20px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      flex-shrink: 0;
+    }
+    .toc-sidebar-header h2 {
+      font-size: 1.05rem;
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+    .toc-sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 30px;
+    }
+    .toc-sidebar-body::-webkit-scrollbar { width: 4px; }
+    .toc-sidebar-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 2px; }
+
+    .manual-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      margin-left: 280px;
+      padding: 40px 40px 80px;
+    }
+
+    /* Mobile TOC toggle button */
+    .toc-toggle {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 200;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: none;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+      align-items: center;
+      justify-content: center;
+    }
+    .toc-toggle svg { width: 22px; height: 22px; stroke: white; fill: none; }
+
+    /* Mobile TOC overlay */
+    .toc-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      background: rgba(0,0,0,0.5);
+    }
+
+    @media (max-width: 900px) {
+      .toc-sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        width: 280px;
+        min-width: 280px;
+      }
+      .toc-sidebar.open {
+        transform: translateX(0);
+      }
+      .toc-overlay.open {
+        display: block;
+      }
+      .toc-toggle {
+        display: flex;
+      }
+      .manual-container {
+        margin-left: 0;
+        padding: 40px 24px 80px;
+      }
+    }
+
+    /* ─── Header ─── */
+    .manual-header {
+      text-align: center;
+      padding: 60px 20px;
+      margin-bottom: 48px;
+      background: rgba(30, 41, 59, 0.7);
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px);
+    }
+    .manual-header h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+    .manual-header .subtitle {
+      font-size: 1.1rem;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+    .manual-header .version {
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    /* ─── TOC (sidebar style) ─── */
+    .toc ol {
+      list-style: none;
+      counter-reset: toc;
+    }
+    .toc > ol > li {
+      counter-increment: toc;
+      margin-bottom: 4px;
+    }
+    .toc > ol > li::before {
+      content: counter(toc) ".";
+      color: #60a5fa;
+      font-weight: 700;
+      margin-right: 6px;
+      font-size: 0.8rem;
+    }
+    .toc a {
+      color: #b0bec5;
+      text-decoration: none;
+      transition: color 0.2s;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .toc a:hover { color: #60a5fa; }
+    .toc > ol > li > a {
+      font-weight: 600;
+      color: #cbd5e1;
+      font-size: 0.87rem;
+    }
+    .toc .sub-list {
+      margin-left: 20px;
+      margin-top: 2px;
+      margin-bottom: 6px;
+    }
+    .toc .sub-list li {
+      margin-bottom: 1px;
+      font-size: 0.8rem;
+    }
+    .toc .sub-list li::before {
+      content: "▸ ";
+      color: #6366f1;
+      font-size: 0.7rem;
+    }
+
+    /* ─── Section ─── */
+    .section {
+      background: rgba(30, 41, 59, 0.55);
+      border-radius: 16px;
+      padding: 36px;
+      margin-bottom: 32px;
+      border: 1px solid rgba(255,255,255,0.06);
+      scroll-margin-top: 20px;
+    }
+    .section h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #93c5fd;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid rgba(96, 165, 250, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #a5b4fc;
+      margin: 28px 0 14px;
+    }
+    .section h4 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #c4b5fd;
+      margin: 20px 0 10px;
+    }
+    .section p {
+      margin-bottom: 12px;
+      color: #cbd5e1;
+    }
+    .section ul, .section ol {
+      margin: 10px 0 16px 24px;
+      color: #cbd5e1;
+    }
+    .section li {
+      margin-bottom: 6px;
+    }
+
+    /* ─── Button icon demo ─── */
+    .btn-demo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      border: none;
+      cursor: default;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .btn-demo svg {
+      width: 20px;
+      height: 20px;
+      color: white;
+      stroke: white;
+      fill: none;
+    }
+    .btn-gray { background: #374151; }
+    .btn-red { background: #dc2626; }
+    .btn-blue { background: #2563eb; }
+    .btn-green { background: #16a34a; }
+    .btn-yellow { background: #ca8a04; }
+    .btn-purple { background: #9333ea; }
+    .btn-orange { background: #ea580c; }
+
+    /* Button row */
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      margin: 10px 0;
+      background: rgba(17, 24, 39, 0.6);
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .btn-row .btn-label {
+      flex: 1;
+    }
+    .btn-row .btn-label strong {
+      display: block;
+      color: #f1f5f9;
+      font-size: 0.95rem;
+      margin-bottom: 2px;
+    }
+    .btn-row .btn-label span {
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+    .btn-row .shortcut {
+      background: rgba(255,255,255,0.08);
+      color: #93c5fd;
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: monospace;
+      white-space: nowrap;
+    }
+
+    /* ─── Screenshot simulation ─── */
+    .screen-sim {
+      background: var(--bg-900);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+      margin: 20px 0;
+    }
+    .screen-sim .sim-header {
+      background: rgba(31, 41, 55, 0.9);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .screen-sim .sim-header .room-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .screen-sim .sim-header .room-info h3 {
+      color: white;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin: 0;
+    }
+    .screen-sim .sim-header .room-info span {
+      color: #9ca3af;
+      font-size: 0.75rem;
+    }
+    .screen-sim .sim-header .room-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .screen-sim .sim-header .leave-btn {
+      background: #dc2626;
+      color: white;
+      border: none;
+      padding: 5px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: default;
+    }
+    .screen-sim .sim-body {
+      padding: 16px;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .screen-sim .sim-controls {
+      background: rgba(31, 41, 55, 0.95);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .screen-sim .sim-controls .btn-demo {
+      width: 42px;
+      height: 42px;
+    }
+    .screen-sim .sim-controls .btn-demo svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* ─── Lobby simulation ─── */
+    .lobby-sim {
+      background: linear-gradient(135deg, #111827, #1e3a5f, #312e81);
+      border-radius: 16px;
+      padding: 40px;
+      display: flex;
+      justify-content: center;
+      margin: 20px 0;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .lobby-card {
+      background: rgba(31, 41, 55, 0.8);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 400px;
+    }
+    .lobby-card h2 {
+      display: block;
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 4px;
+      border: none;
+      padding: 0;
+    }
+    .lobby-card .lobby-sub {
+      text-align: center;
+      color: #9ca3af;
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+    }
+    .lobby-card .preview-area {
+      background: #111827;
+      border-radius: 12px;
+      aspect-ratio: 16/9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .lobby-card .preview-area .cam-icon {
+      width: 64px;
+      height: 64px;
+      background: #374151;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lobby-card .preview-area .cam-icon svg {
+      width: 32px;
+      height: 32px;
+      stroke: #9ca3af;
+      fill: none;
+    }
+    .lobby-card .preview-link {
+      display: block;
+      text-align: center;
+      color: #60a5fa;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+    .lobby-card .form-label {
+      display: block;
+      font-size: 0.85rem;
+      color: #d1d5db;
+      margin-bottom: 4px;
+    }
+    .lobby-card .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: #374151;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+    .lobby-card .form-input::placeholder { color: #9ca3af; }
+    .lobby-card .join-btn {
+      width: 100%;
+      padding: 14px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: default;
+    }
+    .lobby-card .admin-link {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      color: #6b7280;
+      font-size: 0.75rem;
+    }
+
+    /* ─── Note / Tip / Warning boxes ─── */
+    .note-box {
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin: 16px 0;
+      font-size: 0.9rem;
+    }
+    .note-box.tip {
+      background: rgba(34, 197, 94, 0.1);
+      border-left: 4px solid #22c55e;
+    }
+    .note-box.warning {
+      background: rgba(234, 179, 8, 0.1);
+      border-left: 4px solid #eab308;
+    }
+    .note-box.info {
+      background: rgba(59, 130, 246, 0.1);
+      border-left: 4px solid #3b82f6;
+    }
+
+    /* ─── Keyboard shortcut table ─── */
+    .shortcut-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+    }
+    .shortcut-table th, .shortcut-table td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .shortcut-table th {
+      background: rgba(255,255,255,0.04);
+      color: #93c5fd;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .shortcut-table td {
+      color: #cbd5e1;
+      font-size: 0.9rem;
+    }
+    .shortcut-table .key {
+      display: inline-block;
+      background: rgba(255,255,255,0.1);
+      color: #a5b4fc;
+      font-family: monospace;
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: 5px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    /* ─── Status badges ─── */
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .badge-voice { background: #9333ea; color: white; }
+    .badge-text { background: #16a34a; color: white; }
+    .badge-transcribing { background: #eab308; color: #1f2937; }
+    .badge-recording { background: #dc2626; color: white; }
+    .badge-screen { background: #16a34a; color: white; }
+    .badge-presenting { background: #ea580c; color: white; }
+
+    /* ─── Flow diagram ─── */
+    .flow-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 16px 0;
+      align-items: center;
+    }
+    .flow-step {
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 10px;
+      padding: 12px 18px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: #c7d2fe;
+      min-width: 120px;
+    }
+    .flow-step .step-num {
+      display: block;
+      font-size: 0.7rem;
+      color: #818cf8;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .flow-arrow {
+      color: #6366f1;
+      font-size: 1.2rem;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 900px) {
+      .manual-header h1 { font-size: 2.2rem; }
+    }
+    @media (max-width: 640px) {
+      .manual-container { padding: 20px 14px 60px; }
+      .manual-header { padding: 40px 16px; }
+      .manual-header h1 { font-size: 2rem; }
+      .section { padding: 24px 18px; }
+      .lobby-sim { padding: 20px; }
+      .lobby-card { padding: 24px 18px; }
+      .btn-row { flex-direction: column; text-align: center; }
+      .flow-steps { flex-direction: column; align-items: stretch; }
+      .flow-arrow { transform: rotate(90deg); text-align: center; }
+    }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- ═══ Left TOC Sidebar ═══ -->
+<nav class="toc-sidebar" id="tocSidebar">
+  <div class="toc-sidebar-header">
+    <h2>
+      <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
+      목차
+    </h2>
+  </div>
+  <div class="toc-sidebar-body">
+    <div class="toc" id="toc">
+      <ol>
+        <li><a href="#sec-overview" onclick="closeTocMobile()">개요 및 주요 기능</a></li>
+        <li><a href="#sec-requirements" onclick="closeTocMobile()">시스템 요구사항</a></li>
+        <li>
+          <a href="#sec-lobby" onclick="closeTocMobile()">로비 (회의 참여 화면)</a>
+          <ul class="sub-list">
+            <li><a href="#sec-lobby-preview" onclick="closeTocMobile()">카메라 미리보기</a></li>
+            <li><a href="#sec-lobby-vbg" onclick="closeTocMobile()">가상 배경 (로비)</a></li>
+            <li><a href="#sec-lobby-join" onclick="closeTocMobile()">회의 참여</a></li>
+            <li><a href="#sec-lobby-admin" onclick="closeTocMobile()">관리자 페이지 진입</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-room" onclick="closeTocMobile()">회의실 화면 구성</a>
+          <ul class="sub-list">
+            <li><a href="#sec-room-header" onclick="closeTocMobile()">상단 헤더</a></li>
+            <li><a href="#sec-room-video" onclick="closeTocMobile()">비디오 영역</a></li>
+            <li><a href="#sec-pin-overlay" onclick="closeTocMobile()">인물 영상 오버레이</a></li>
+            <li><a href="#sec-room-tiles" onclick="closeTocMobile()">참가자 타일 (좌측 패널)</a></li>
+            <li><a href="#sec-room-controls" onclick="closeTocMobile()">하단 컨트롤 바</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-controls-detail" onclick="closeTocMobile()">컨트롤 버튼 상세</a>
+          <ul class="sub-list">
+            <li><a href="#sec-btn-participants" onclick="closeTocMobile()">참가자 목록</a></li>
+            <li><a href="#sec-btn-mute" onclick="closeTocMobile()">음소거</a></li>
+            <li><a href="#sec-btn-video" onclick="closeTocMobile()">카메라 On/Off</a></li>
+            <li><a href="#sec-btn-screen" onclick="closeTocMobile()">화면 공유</a></li>
+            <li><a href="#sec-btn-presentation" onclick="closeTocMobile()">파일 프레젠테이션</a></li>
+            <li><a href="#sec-btn-vbg" onclick="closeTocMobile()">가상 배경</a></li>
+            <li><a href="#sec-btn-switch" onclick="closeTocMobile()">카메라 전환 (모바일)</a></li>
+            <li><a href="#sec-btn-chat" onclick="closeTocMobile()">채팅</a></li>
+            <li><a href="#sec-btn-transcript" onclick="closeTocMobile()">실시간 전사</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-chat" onclick="closeTocMobile()">채팅 패널 상세</a>
+          <ul class="sub-list">
+            <li><a href="#sec-chat-text" onclick="closeTocMobile()">텍스트 메시지</a></li>
+            <li><a href="#sec-chat-voice" onclick="closeTocMobile()">음성 메시지</a></li>
+            <li><a href="#sec-chat-search" onclick="closeTocMobile()">채팅 검색</a></li>
+            <li><a href="#sec-chat-export" onclick="closeTocMobile()">채팅 내보내기 (JSON/CSV)</a></li>
+            <li><a href="#sec-chat-minutes" onclick="closeTocMobile()">회의록 생성</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-transcript" onclick="closeTocMobile()">실시간 전사 패널 상세</a>
+        </li>
+        <li>
+          <a href="#sec-presentation" onclick="closeTocMobile()">프레젠테이션 모드 상세</a>
+          <ul class="sub-list">
+            <li><a href="#sec-pres-start" onclick="closeTocMobile()">프레젠테이션 시작</a></li>
+            <li><a href="#sec-pres-controls" onclick="closeTocMobile()">페이지/줌 컨트롤</a></li>
+            <li><a href="#sec-pres-cursor" onclick="closeTocMobile()">발표자 커서</a></li>
+            <li><a href="#sec-pres-viewer" onclick="closeTocMobile()">참가자(시청자) 화면</a></li>
+            <li><a href="#sec-pres-formats" onclick="closeTocMobile()">지원 파일 형식</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-vbg-detail" onclick="closeTocMobile()">가상 배경 상세</a></li>
+        <li><a href="#sec-screen-share" onclick="closeTocMobile()">화면 공유 상세</a></li>
+        <li><a href="#sec-admin" onclick="closeTocMobile()">관리자 페이지</a></li>
+        <li><a href="#sec-shortcuts" onclick="closeTocMobile()">키보드 단축키</a></li>
+        <li><a href="#sec-mobile" onclick="closeTocMobile()">모바일 사용법</a></li>
+        <li><a href="#sec-troubleshooting" onclick="closeTocMobile()">문제 해결</a></li>
+      </ol>
+    </div>
+  </div>
+</nav>
+<div class="toc-overlay" id="tocOverlay" onclick="closeTocMobile()"></div>
+<button class="toc-toggle" id="tocToggle" onclick="toggleTocMobile()">
+  <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
+</button>
+
+<div class="manual-container">
+
+  <!-- ═══ HEADER ═══ -->
+  <header class="manual-header">
+    <h1>화상회의 웹앱</h1>
+    <p class="subtitle">WebRTC Video Conference &mdash; 사용자 설명서</p>
+    <p class="version">Version 1.0 &bull; 2026년 4월</p>
+  </header>
+
+
+  <!-- ═══ 1. 개요 ═══ -->
+  <section class="section" id="sec-overview">
+    <h2>
+      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      1. 개요 및 주요 기능
+    </h2>
+    <p>이 화상회의 웹앱은 <strong>WebRTC</strong> 기술을 기반으로 브라우저에서 바로 실행되는 실시간 영상 통화 서비스입니다. 별도 프로그램 설치 없이 웹 브라우저만으로 화상회의에 참여할 수 있습니다.</p>
+
+    <h3>주요 기능 목록</h3>
+    <ul>
+      <li><strong>실시간 영상/음성 통화</strong> &mdash; P2P 방식의 WebRTC로 지연 없는 통화</li>
+      <li><strong>화면 공유</strong> &mdash; 자신의 화면을 다른 참가자에게 실시간 공유</li>
+      <li><strong>파일 프레젠테이션</strong> &mdash; 이미지, PDF, 문서 파일을 업로드하여 발표, 페이지 탐색/줌/커서 공유</li>
+      <li><strong>가상 배경</strong> &mdash; AI 기반 배경 흐림 또는 이미지 배경 합성 (MediaPipe)</li>
+      <li><strong>텍스트 채팅</strong> &mdash; 회의 중 실시간 텍스트 메시지 교환</li>
+      <li><strong>음성 메시지</strong> &mdash; 음성 녹음 + 실시간 음성 인식 텍스트 변환</li>
+      <li><strong>실시간 전사 (STT)</strong> &mdash; 회의 중 발화를 자동으로 텍스트 전사하여 모든 참가자에게 공유</li>
+      <li><strong>회의록 자동 생성</strong> &mdash; 채팅 + 전사 내용을 결합한 회의록 마크다운 파일 다운로드</li>
+      <li><strong>채팅 내보내기</strong> &mdash; JSON/CSV 형식으로 채팅 이력 다운로드</li>
+      <li><strong>참가자 목록</strong> &mdash; 현재 참가자 및 상태 확인 (화면공유, 전사, 녹음 상태)</li>
+      <li><strong>관리자 페이지</strong> &mdash; 모든 방의 채팅 기록 조회 및 삭제</li>
+      <li><strong>모바일 지원</strong> &mdash; 전/후면 카메라 전환, 터치 제스처, 반응형 UI</li>
+      <li><strong>키보드 단축키</strong> &mdash; 음소거, 카메라, 화면공유, 녹음, 전사 등 빠른 조작</li>
+    </ul>
+  </section>
+
+
+  <!-- ═══ 2. 시스템 요구사항 ═══ -->
+  <section class="section" id="sec-requirements">
+    <h2>
+      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+      2. 시스템 요구사항
+    </h2>
+    <ul>
+      <li><strong>브라우저:</strong> Chrome 80+, Edge 80+, Safari 14+, Firefox 78+ (WebRTC 지원 필수)</li>
+      <li><strong>카메라:</strong> 웹캠 또는 기기 내장 카메라</li>
+      <li><strong>마이크:</strong> 음성 통화/녹음/전사 기능 사용 시 필요</li>
+      <li><strong>네트워크:</strong> 안정적인 인터넷 연결 (최소 1Mbps 업/다운)</li>
+      <li><strong>음성 인식 (STT):</strong> 브라우저 Web Speech API 지원 필요 (Chrome/Edge 권장)</li>
+      <li><strong>가상 배경:</strong> MediaPipe Selfie Segmentation 지원 (Chrome/Edge 권장)</li>
+    </ul>
+    <div class="note-box tip">
+      <strong>권장:</strong> 최신 Google Chrome 또는 Microsoft Edge를 사용하시면 모든 기능을 최적의 성능으로 이용할 수 있습니다.
+    </div>
+  </section>
+
+
+  <!-- ═══ 3. 로비 ═══ -->
+  <section class="section" id="sec-lobby">
+    <h2>
+      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 001 1h2a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4"/></svg>
+      3. 로비 (회의 참여 화면)
+    </h2>
+    <p>앱에 접속하면 가장 먼저 보이는 화면입니다. 여기서 이름과 방 ID를 입력하고 회의에 참여합니다.</p>
+
+    <!-- 로비 시뮬레이션 -->
+    <div class="lobby-sim">
+      <div class="lobby-card">
+        <h2>화상회의</h2>
+        <p class="lobby-sub">WebRTC Video Conference</p>
+        <div class="preview-area">
+          <div style="text-align:center;">
+            <div class="cam-icon" style="margin:0 auto 10px;">
+              <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            </div>
+            <span class="preview-link">카메라 미리보기</span>
+          </div>
+        </div>
+        <label class="form-label">이름</label>
+        <input class="form-input" placeholder="이름을 입력하세요" readonly />
+        <label class="form-label">방 ID</label>
+        <input class="form-input" placeholder="방 ID를 입력하세요" readonly />
+        <button class="join-btn">회의 참여</button>
+        <span class="admin-link">관리자 페이지</span>
+      </div>
+    </div>
+
+    <h3 id="sec-lobby-preview">3-1. 카메라 미리보기</h3>
+    <p>로비 화면 중앙의 카메라 아이콘을 클릭하면 카메라가 활성화되어 자신의 모습을 확인할 수 있습니다. 카메라가 정상 작동하는지 미리 확인 후 회의에 참여하세요.</p>
+    <ul>
+      <li><strong>미리보기 시작:</strong> "카메라 미리보기" 링크 클릭</li>
+      <li><strong>미리보기 종료:</strong> 우측 상단 <span style="color:#ef4444">X</span> 버튼 클릭</li>
+    </ul>
+
+    <h3 id="sec-lobby-vbg">3-2. 가상 배경 (로비에서 설정)</h3>
+    <p>카메라 미리보기 상태에서 <strong>"가상 배경"</strong> 버튼이 나타납니다. 회의 입장 전에 가상 배경을 미리 설정할 수 있습니다.</p>
+    <ul>
+      <li><strong>프리셋 배경:</strong> 흐리게, 서재, 거실, 사무실</li>
+      <li><strong>커스텀 배경:</strong> "이미지 업로드"를 눌러 직접 이미지를 업로드 (5MB 이하)</li>
+      <li><strong>배경 해제:</strong> "가상 배경 해제" 버튼 클릭</li>
+    </ul>
+
+    <h3 id="sec-lobby-join">3-3. 회의 참여</h3>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="step-num">STEP 1</span>이름 입력</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><span class="step-num">STEP 2</span>방 ID 입력</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><span class="step-num">STEP 3</span>"회의 참여" 클릭<br><small style="color:#94a3b8">또는 Enter 키</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><span class="step-num">STEP 4</span>회의실 입장</div>
+    </div>
+    <div class="note-box info">
+      <strong>방 ID가 같은 사용자끼리 같은 회의실에 입장합니다.</strong> 새로운 방 ID를 입력하면 자동으로 새 회의실이 생성됩니다.
+    </div>
+
+    <h3 id="sec-lobby-admin">3-4. 관리자 페이지 진입</h3>
+    <p>로비 하단의 <strong>"관리자 페이지"</strong> 링크를 클릭하면 관리자 페이지로 이동합니다.</p>
+  </section>
+
+
+  <!-- ═══ 4. 회의실 화면 구성 ═══ -->
+  <section class="section" id="sec-room">
+    <h2>
+      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+      4. 회의실 화면 구성
+    </h2>
+
+    <!-- 회의실 시뮬레이션 -->
+    <div class="screen-sim">
+      <div class="sim-header">
+        <div class="room-info">
+          <h3>방: my-room-123</h3>
+          <span>3명 참여중</span>
+        </div>
+        <div class="room-actions">
+          <span style="color:#4ade80; font-size:0.75rem;" class="badge-transcribing">전사중</span>
+          <span style="color:#f87171; font-size:0.75rem;">녹음 5초</span>
+          <button class="leave-btn">나가기</button>
+        </div>
+      </div>
+      <div class="sim-body" style="background:#0f172a; padding:0; display:flex; flex-direction:row; gap:0;">
+        <!-- 메인 비디오 -->
+        <div style="flex:1; display:flex; align-items:center; justify-content:center; padding:16px;">
+          <div style="background:#1f2937; border-radius:12px; width:100%; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; position:relative;">
+            <div style="width:64px; height:64px; background:#2563eb; border-radius:50%; display:flex; align-items:center; justify-content:center;">
+              <span style="color:white; font-size:1.5rem; font-weight:700;">홍</span>
+            </div>
+            <span style="position:absolute; bottom:10px; left:12px; background:rgba(0,0,0,0.6); color:white; font-size:0.75rem; padding:3px 10px; border-radius:6px;">홍길동 (나)</span>
+          </div>
+        </div>
+        <!-- 우측 활성화된 채팅 패널 -->
+        <div style="width:220px; min-width:220px; background:#111827; border-left:1px solid rgba(59,130,246,0.4); display:flex; flex-direction:column;">
+          <!-- 채팅 헤더 -->
+          <div style="padding:8px 12px; background:rgba(37,99,235,0.15); border-bottom:1px solid rgba(255,255,255,0.06); display:flex; align-items:center; justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <svg width="14" height="14" fill="none" stroke="#60a5fa" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+              <span style="color:#dbeafe; font-size:0.72rem; font-weight:600;">채팅</span>
+            </div>
+            <span style="font-size:0.55rem; color:#94a3b8; background:rgba(255,255,255,0.06); padding:2px 6px; border-radius:4px;">회의록</span>
+          </div>
+          <!-- 검색창 -->
+          <div style="padding:6px 10px; border-bottom:1px solid rgba(255,255,255,0.04);">
+            <div style="background:#1f2937; border-radius:6px; padding:4px 8px; font-size:0.6rem; color:#6b7280;">🔍 메시지 검색</div>
+          </div>
+          <!-- 메시지 목록 -->
+          <div style="flex:1; padding:10px; display:flex; flex-direction:column; gap:8px; overflow-y:auto;">
+            <div style="display:flex; flex-direction:column; gap:2px;">
+              <span style="font-size:0.55rem; color:#9ca3af;">김민수 · 14:02</span>
+              <div style="background:#1f2937; color:#e5e7eb; font-size:0.65rem; padding:5px 8px; border-radius:8px; align-self:flex-start; max-width:85%;">안녕하세요, 회의 시작합니다.</div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:2px;">
+              <span style="font-size:0.55rem; color:#9ca3af;">이지은 · 14:03</span>
+              <div style="background:#1f2937; color:#e5e7eb; font-size:0.65rem; padding:5px 8px; border-radius:8px; align-self:flex-start; max-width:85%;">자료 공유 부탁드려요.</div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:2px; align-items:flex-end;">
+              <span style="font-size:0.55rem; color:#9ca3af;">나 · 14:04</span>
+              <div style="background:#2563eb; color:white; font-size:0.65rem; padding:5px 8px; border-radius:8px; max-width:85%;">네, 화면 공유할게요.</div>
+            </div>
+          </div>
+          <!-- 입력란 -->
+          <div style="padding:8px 10px; border-top:1px solid rgba(255,255,255,0.06); display:flex; gap:6px; align-items:center;">
+            <div style="width:24px; height:24px; background:#374151; border-radius:50%; display:flex; align-items:center; justify-content:center;">
+              <svg width="12" height="12" fill="none" stroke="#9ca3af" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+            </div>
+            <div style="flex:1; background:#1f2937; border-radius:6px; padding:5px 8px; font-size:0.6rem; color:#6b7280;">메시지 입력...</div>
+            <div style="width:24px; height:24px; background:#2563eb; border-radius:6px; display:flex; align-items:center; justify-content:center;">
+              <svg width="12" height="12" fill="none" stroke="white" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sim-controls">
+        <div class="btn-demo btn-gray" title="참가자"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
+        <div class="btn-demo btn-gray" title="음소거"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg></div>
+        <div class="btn-demo btn-gray" title="카메라"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg></div>
+        <div class="btn-demo btn-gray" title="화면 공유"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div>
+        <div class="btn-demo btn-gray" title="프레젠테이션"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></div>
+        <div class="btn-demo btn-gray" title="가상 배경"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div>
+        <div class="btn-demo btn-blue" title="채팅"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg></div>
+        <div class="btn-demo btn-gray" title="전사"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+      </div>
+    </div>
+
+    <p style="margin-top:12px; color:#94a3b8; font-size:0.9rem; text-align:center;">▲ 기본 상태 (일부 버튼만 활성)</p>
+
+    <!-- 회의실 시뮬레이션 — 전체 활성 상태 -->
+    <h3 style="margin-top:32px; margin-bottom:14px;">모든 기능 활성 상태 예시</h3>
+    <p>아래는 참가자 3명이 접속하고, 모든 컨트롤 버튼이 활성화된 상태의 회의실 화면입니다. 각 버튼의 활성 색상에 주목하세요.</p>
+    <div class="screen-sim">
+      <!-- 헤더 -->
+      <div class="sim-header">
+        <div class="room-info">
+          <h3>방: project-meeting</h3>
+          <span>3명 참여중</span>
+        </div>
+        <div class="room-actions">
+          <span style="font-size:0.7rem; color:#4ade80; animation: pulse-recording 1.5s ease-in-out infinite;">전사중</span>
+          <span style="font-size:0.7rem; color:#f87171; animation: pulse-recording 1.5s ease-in-out infinite;">녹음 12초</span>
+          <button class="leave-btn">나가기</button>
+        </div>
+      </div>
+      <!-- 메인 영역: 좌측 참가자 타일 패널 + 화면공유 중 -->
+      <div class="sim-body" style="background:#0f172a; padding:0; display:flex; flex-direction:row;">
+        <!-- 좌측 참가자 타일 패널 -->
+        <div style="width:80px; min-width:80px; background:#1f2937; border-right:1px solid rgba(255,255,255,0.08); display:flex; flex-direction:column; padding:6px; gap:6px; overflow-y:auto;">
+          <!-- 헤더 -->
+          <div style="font-size:0.55rem; color:#d1d5db; font-weight:600; text-align:center; padding-bottom:4px; border-bottom:1px solid rgba(255,255,255,0.06);">참가자 (3)</div>
+          <!-- 나 (파란 테두리) -->
+          <div style="background:#1f2937; border-radius:8px; aspect-ratio:1; width:100%; display:flex; align-items:center; justify-content:center; border:2px solid #2563eb; position:relative; overflow:hidden;">
+            <div style="width:30px; height:30px; background:#2563eb; border-radius:50%; display:flex; align-items:center; justify-content:center;"><span style="color:white; font-size:0.6rem; font-weight:700;">홍</span></div>
+            <span style="position:absolute; bottom:2px; left:2px; background:rgba(0,0,0,0.6); color:white; font-size:0.4rem; padding:1px 4px; border-radius:3px;">홍길동 (나)</span>
+          </div>
+          <!-- 김민수 -->
+          <div style="background:#1f2937; border-radius:8px; aspect-ratio:1; width:100%; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;">
+            <div style="width:30px; height:30px; background:#9333ea; border-radius:50%; display:flex; align-items:center; justify-content:center;"><span style="color:white; font-size:0.6rem; font-weight:700;">김</span></div>
+            <span style="position:absolute; bottom:2px; left:2px; background:rgba(0,0,0,0.6); color:white; font-size:0.4rem; padding:1px 4px; border-radius:3px;">김민수</span>
+          </div>
+          <!-- 이지은 -->
+          <div style="background:#1f2937; border-radius:8px; aspect-ratio:1; width:100%; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;">
+            <div style="width:30px; height:30px; background:#9333ea; border-radius:50%; display:flex; align-items:center; justify-content:center;"><span style="color:white; font-size:0.6rem; font-weight:700;">이</span></div>
+            <span style="position:absolute; bottom:2px; left:2px; background:rgba(0,0,0,0.6); color:white; font-size:0.4rem; padding:1px 4px; border-radius:3px;">이지은</span>
+          </div>
+        </div>
+        <!-- 메인 비디오: 화면 공유 표시 -->
+        <div style="flex:1; display:flex; align-items:center; justify-content:center; padding:12px; position:relative;">
+          <div style="background:#1e293b; border-radius:12px; width:100%; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; position:relative; border:1px solid rgba(255,255,255,0.06);">
+            <!-- 화면 공유 콘텐츠 시뮬레이션 -->
+            <div style="width:80%; height:70%; background:linear-gradient(135deg, #1e3a5f, #312e81); border-radius:8px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px;">
+              <svg width="36" height="36" fill="none" stroke="#60a5fa" viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              <span style="color:#94a3b8; font-size:0.75rem;">공유된 화면 콘텐츠</span>
+            </div>
+            <span style="position:absolute; bottom:10px; left:12px; background:rgba(22,163,74,0.8); color:white; font-size:0.72rem; padding:4px 10px; border-radius:6px;">화면 공유중 — 홍길동 (나)</span>
+            <!-- 가상 배경 표시 -->
+            <span style="position:absolute; top:10px; right:12px; background:rgba(147,51,234,0.7); color:white; font-size:0.65rem; padding:3px 8px; border-radius:5px;">가상 배경 적용중</span>
+            <!-- 인물 영상 오버레이 (자동 핀) -->
+            <div style="position:absolute; top:8px; left:8px; display:flex; flex-direction:column; align-items:center; gap:3px;">
+              <div style="width:56px; height:56px; background:#1f2937; border-radius:50%; border:2px solid #facc15; display:flex; align-items:center; justify-content:center; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.4);">
+                <div style="width:28px; height:28px; background:#2563eb; border-radius:50%; display:flex; align-items:center; justify-content:center;"><span style="color:white; font-size:0.55rem; font-weight:700;">홍</span></div>
+              </div>
+              <span style="background:rgba(0,0,0,0.6); color:white; font-size:0.4rem; padding:1px 5px; border-radius:3px;">홍길동</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 컨트롤 바: 전부 활성 -->
+      <div class="sim-controls">
+        <!-- 참가자: 파란 (활성) -->
+        <div class="btn-demo btn-blue" title="참가자 (활성)"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
+        <!-- 음소거: 빨강 (음소거 활성) -->
+        <div class="btn-demo btn-red" title="음소거 (활성)"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg></div>
+        <!-- 카메라 끔: 빨강 (비활성) -->
+        <div class="btn-demo btn-red" title="카메라 끔 (활성)"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg></div>
+        <!-- 화면 공유: 녹색 (활성) -->
+        <div class="btn-demo btn-green" title="화면 공유 (활성)"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div>
+        <!-- 프레젠테이션: 주황 (활성) -->
+        <div class="btn-demo btn-orange" title="프레젠테이션 (활성)"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></div>
+        <!-- 가상 배경: 보라 (활성) -->
+        <div class="btn-demo btn-purple" title="가상 배경 (활성)"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div>
+        <!-- 채팅: 파란 (활성) -->
+        <div class="btn-demo btn-blue" title="채팅 (활성)"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg></div>
+        <!-- 전사: 노랑 (활성) -->
+        <div class="btn-demo btn-yellow" title="전사 (활성)"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+      </div>
+      <!-- 버튼 라벨 범례 -->
+      <div style="background:rgba(15,23,42,0.8); padding:12px 16px; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; border-top:1px solid rgba(255,255,255,0.04);">
+        <span style="display:inline-flex; align-items:center; gap:4px; font-size:0.68rem; color:#93c5fd;"><span style="width:10px; height:10px; border-radius:50%; background:#2563eb; display:inline-block;"></span>참가자</span>
+        <span style="display:inline-flex; align-items:center; gap:4px; font-size:0.68rem; color:#fca5a5;"><span style="width:10px; height:10px; border-radius:50%; background:#dc2626; display:inline-block;"></span>음소거</span>
+        <span style="display:inline-flex; align-items:center; gap:4px; font-size:0.68rem; color:#fca5a5;"><span style="width:10px; height:10px; border-radius:50%; background:#dc2626; display:inline-block;"></span>카메라 끔</span>
+        <span style="display:inline-flex; align-items:center; gap:4px; font-size:0.68rem; color:#86efac;"><span style="width:10px; height:10px; border-radius:50%; background:#16a34a; display:inline-block;"></span>화면 공유</span>
+        <span style="display:inline-flex; align-items:center; gap:4px; font-size:0.68rem; color:#fdba74;"><span style="width:10px; height:10px; border-radius:50%; background:#ea580c; display:inline-block;"></span>프레젠테이션</span>
+        <span style="display:inline-flex; align-items:center; gap:4px; font-size:0.68rem; color:#d8b4fe;"><span style="width:10px; height:10px; border-radius:50%; background:#9333ea; display:inline-block;"></span>가상 배경</span>
+        <span style="display:inline-flex; align-items:center; gap:4px; font-size:0.68rem; color:#93c5fd;"><span style="width:10px; height:10px; border-radius:50%; background:#2563eb; display:inline-block;"></span>채팅</span>
+        <span style="display:inline-flex; align-items:center; gap:4px; font-size:0.68rem; color:#fde047;"><span style="width:10px; height:10px; border-radius:50%; background:#ca8a04; display:inline-block;"></span>전사</span>
+      </div>
+    </div>
+    <p style="margin-top:12px; color:#94a3b8; font-size:0.9rem; text-align:center;">▲ 모든 기능이 활성화된 상태 &mdash; 각 버튼의 활성 색상을 확인하세요</p>
+
+    <h3 id="sec-room-header">4-1. 상단 헤더</h3>
+    <p>회의실 상단에는 다음 정보가 표시됩니다:</p>
+    <ul>
+      <li><strong>방 ID:</strong> 현재 참여 중인 방 이름</li>
+      <li><strong>참가자 수:</strong> 현재 접속 인원 (나 포함)</li>
+      <li><strong>상태 표시:</strong> "전사중" (녹색 깜빡임), "녹음 N초" (빨간색 깜빡임)</li>
+      <li><strong>나가기 버튼:</strong> 빨간 버튼을 눌러 회의실 퇴장</li>
+    </ul>
+
+    <h3 id="sec-room-video">4-2. 비디오 영역 (메인 화면)</h3>
+    <p>화면 중앙 전체를 차지하는 메인 비디오 영역입니다. 상황에 따라 다른 콘텐츠가 표시됩니다:</p>
+    <ul>
+      <li><strong>기본:</strong> 내 카메라 영상 (좌우 반전 미러링)</li>
+      <li><strong>화면 공유 중:</strong> 공유자의 화면이 메인에 표시</li>
+      <li><strong>프레젠테이션 중:</strong> 발표 파일이 메인에 표시</li>
+    </ul>
+    <p>카메라가 꺼져 있으면 이름 이니셜이 표시된 원형 아바타가 나타납니다.</p>
+
+    <h4 id="sec-pin-overlay">참가자 인물 영상 오버레이 (드래그 &amp; 드롭 핀)</h4>
+    <p>좌측 참가자 패널의 비디오 타일을 메인 화면으로 <strong>드래그 &amp; 드롭</strong>하면, 해당 참가자의 카메라 영상이 타일 크기로 메인 화면 위에 오버레이됩니다.</p>
+    <ul>
+      <li>드롭한 위치에 정확히 표시되며, 메인 화면 안에서 다시 드래그하여 자유롭게 이동할 수 있습니다</li>
+      <li>고정된 타일은 노란색 테두리로 강조됩니다</li>
+      <li>오버레이 우측 상단의 <strong>✕ 버튼</strong>으로 고정 해제할 수 있습니다</li>
+      <li>같은 타일을 다시 드래그하면 위치를 변경할 수 있습니다</li>
+      <li><strong>전체 참가자 동기화:</strong> 핀한 영상은 방의 모든 참가자 화면에 동일하게 표시됩니다</li>
+      <li><strong>화면 공유 / 프레젠테이션 중에도 표시:</strong> 오버레이는 항상 최상위에 표시되므로 공유 화면이나 발표 자료 위에도 나타납니다</li>
+    </ul>
+    <div class="note-box tip">
+      <strong>자동 핀:</strong> 화면 공유 또는 파일 프레젠테이션을 시작하면, 해당 참가자(공유자/발표자)의 인물 영상이 메인 화면 좌측 상단에 자동으로 오버레이됩니다.
+    </div>
+
+    <h3 id="sec-room-tiles">4-3. 참가자 타일 (좌측 패널)</h3>
+    <p>좌측 참가자 패널을 열면, 모든 참가자(나 포함)의 얼굴이 정사각형 비디오 타일로 세로 배열됩니다. 내 타일은 파란 테두리로 강조됩니다.</p>
+    <ul>
+      <li>타일에는 참가자 이름과 상태 뱃지 (공유 등)가 표시됩니다</li>
+      <li>화면 공유나 프레젠테이션이 활성화되어 있어도 타일에서는 항상 카메라 영상을 볼 수 있습니다</li>
+      <li>타일을 메인 화면으로 드래그하여 해당 참가자의 영상을 오버레이할 수 있습니다</li>
+    </ul>
+
+    <h3 id="sec-room-controls">4-4. 하단 컨트롤 바</h3>
+    <p>화면 하단에 원형 아이콘 버튼들이 가로 배열됩니다. 각 버튼의 상세 기능은 아래 섹션에서 설명합니다.</p>
+    <div class="note-box tip">
+      <strong>모바일에서는</strong> 하단 컨트롤 바를 접을 수 있습니다. 아래쪽 화살표 버튼(▼)으로 접고, 위쪽 화살표 버튼(▲)으로 펼칩니다.
+    </div>
+  </section>
+
+
+  <!-- ═══ 5. 컨트롤 버튼 상세 ═══ -->
+  <section class="section" id="sec-controls-detail">
+    <h2>
+      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+      5. 컨트롤 버튼 상세
+    </h2>
+    <p>하단 컨트롤 바의 각 버튼을 왼쪽에서 오른쪽 순서대로 설명합니다.</p>
+
+    <!-- 참가자 -->
+    <h3 id="sec-btn-participants">5-1. 참가자 목록</h3>
+    <div class="btn-row">
+      <div class="btn-demo btn-gray">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+      </div>
+      <div class="btn-label">
+        <strong>참가자 목록</strong>
+        <span>좌측 사이드바에 현재 회의 참가자 목록을 표시합니다. 활성 시 파란 배경(<span style="color:#3b82f6">●</span>)으로 변합니다.</span>
+      </div>
+    </div>
+    <p>참가자 패널에서 확인할 수 있는 정보:</p>
+    <ul>
+      <li>각 참가자의 실시간 카메라 영상을 정사각형 비디오 타일로 표시</li>
+      <li>참가자 이름 및 상태 뱃지 (공유 등)가 타일 위에 오버레이됩니다</li>
+      <li>내 타일은 파란 테두리, 타인은 투명 테두리로 구분됩니다</li>
+      <li>타일을 메인 화면으로 <strong>드래그 &amp; 드롭</strong>하면 해당 참가자의 영상이 메인 화면 위에 오버레이됩니다 (모든 참가자에게 동기화)</li>
+    </ul>
+
+    <!-- 음소거 -->
+    <h3 id="sec-btn-mute">5-2. 음소거 / 마이크</h3>
+    <div class="btn-row">
+      <div class="btn-demo btn-gray">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+      </div>
+      <div class="btn-label">
+        <strong>마이크 켜짐 (기본)</strong>
+        <span>회색 배경 &mdash; 마이크가 활성 상태</span>
+      </div>
+      <span class="shortcut">Space</span>
+    </div>
+    <div class="btn-row">
+      <div class="btn-demo btn-red">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+      </div>
+      <div class="btn-label">
+        <strong>음소거 상태</strong>
+        <span>빨간 배경 &mdash; 마이크가 꺼진 상태. 비디오 하단에도 음소거 아이콘이 표시됩니다.</span>
+      </div>
+      <span class="shortcut">Space</span>
+    </div>
+
+    <!-- 카메라 -->
+    <h3 id="sec-btn-video">5-3. 카메라 On/Off</h3>
+    <div class="btn-row">
+      <div class="btn-demo btn-gray">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+      </div>
+      <div class="btn-label">
+        <strong>카메라 켜짐 (기본)</strong>
+        <span>회색 배경 &mdash; 카메라가 활성 상태</span>
+      </div>
+      <span class="shortcut">Ctrl+D</span>
+    </div>
+    <div class="btn-row">
+      <div class="btn-demo btn-red">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+      </div>
+      <div class="btn-label">
+        <strong>카메라 꺼짐</strong>
+        <span>빨간 배경 &mdash; 카메라가 비활성 상태. 이름 이니셜 아바타가 표시됩니다.</span>
+      </div>
+      <span class="shortcut">Ctrl+D</span>
+    </div>
+
+    <!-- 화면 공유 -->
+    <h3 id="sec-btn-screen">5-4. 화면 공유</h3>
+    <div class="btn-row">
+      <div class="btn-demo btn-gray">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+      </div>
+      <div class="btn-label">
+        <strong>화면 공유</strong>
+        <span>클릭하면 브라우저의 화면 선택 대화상자가 열립니다. 공유 중에는 녹색 배경으로 변합니다.</span>
+      </div>
+      <span class="shortcut">Ctrl+E</span>
+    </div>
+    <div class="btn-row">
+      <div class="btn-demo btn-green">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+      </div>
+      <div class="btn-label">
+        <strong>화면 공유 중</strong>
+        <span>녹색 배경 &mdash; 다시 클릭하면 공유가 중지됩니다.</span>
+      </div>
+      <span class="shortcut">Ctrl+E</span>
+    </div>
+
+    <!-- 프레젠테이션 -->
+    <h3 id="sec-btn-presentation">5-5. 파일 프레젠테이션</h3>
+    <div class="btn-row">
+      <div class="btn-demo btn-gray">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+      </div>
+      <div class="btn-label">
+        <strong>파일 프레젠테이션</strong>
+        <span>클릭하면 파일 선택 대화상자가 열립니다. 여러 파일을 한 번에 선택 가능합니다.</span>
+      </div>
+    </div>
+    <div class="btn-row">
+      <div class="btn-demo btn-orange">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+      </div>
+      <div class="btn-label">
+        <strong>프레젠테이션 중</strong>
+        <span>주황 배경 &mdash; 다시 클릭하면 프레젠테이션이 종료됩니다.</span>
+      </div>
+    </div>
+    <p>다른 참가자가 프레젠테이션 중일 때는 이 버튼이 비활성화됩니다 (반투명 주황색).</p>
+
+    <!-- 가상 배경 -->
+    <h3 id="sec-btn-vbg">5-6. 가상 배경</h3>
+    <div class="btn-row">
+      <div class="btn-demo btn-gray">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      </div>
+      <div class="btn-label">
+        <strong>가상 배경</strong>
+        <span>클릭하면 배경 선택 팝업 메뉴가 위로 표시됩니다.</span>
+      </div>
+    </div>
+    <div class="btn-row">
+      <div class="btn-demo btn-purple">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      </div>
+      <div class="btn-label">
+        <strong>가상 배경 적용 중</strong>
+        <span>보라 배경 &mdash; 다시 클릭하면 가상 배경이 해제됩니다.</span>
+      </div>
+    </div>
+
+    <!-- 카메라 전환 -->
+    <h3 id="sec-btn-switch">5-7. 카메라 전환 (모바일 전용)</h3>
+    <div class="btn-row">
+      <div class="btn-demo btn-gray">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      </div>
+      <div class="btn-label">
+        <strong>카메라 전환</strong>
+        <span>모바일에서만 표시됩니다. 전면/후면 카메라를 전환합니다. 후면 카메라에서는 가상 배경이 자동 해제됩니다.</span>
+      </div>
+    </div>
+
+    <!-- 채팅 -->
+    <h3 id="sec-btn-chat">5-8. 채팅</h3>
+    <div class="btn-row">
+      <div class="btn-demo btn-gray">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+      </div>
+      <div class="btn-label">
+        <strong>채팅 패널</strong>
+        <span>우측 사이드바에 채팅 패널을 엽니다. 활성 시 파란 배경으로 변합니다.</span>
+      </div>
+    </div>
+
+    <!-- 전사 -->
+    <h3 id="sec-btn-transcript">5-9. 실시간 전사</h3>
+    <div class="btn-row">
+      <div class="btn-demo btn-gray">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      </div>
+      <div class="btn-label">
+        <strong>전사 패널</strong>
+        <span>우측 사이드바에 전사 패널을 엽니다. 활성 시 노란 배경으로 변합니다.</span>
+      </div>
+      <span class="shortcut">Ctrl+B</span>
+    </div>
+  </section>
+
+
+  <!-- ═══ 6. 채팅 패널 상세 ═══ -->
+  <section class="section" id="sec-chat">
+    <h2>
+      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+      6. 채팅 패널 상세
+    </h2>
+    <p>채팅 패널은 우측 사이드바에 표시됩니다. 텍스트 메시지와 음성 메시지를 모두 지원합니다.</p>
+
+    <h3 id="sec-chat-text">6-1. 텍스트 메시지</h3>
+    <ul>
+      <li>하단 입력란에 메시지를 입력하고 <strong>Enter</strong> 키 또는 전송 버튼(화살표 아이콘)을 클릭</li>
+      <li>내 메시지는 오른쪽 정렬(파란 배경), 상대 메시지는 왼쪽 정렬(회색 배경)</li>
+      <li>각 메시지에 발신자 이름과 시간이 표시됩니다</li>
+    </ul>
+
+    <h3 id="sec-chat-voice">6-2. 음성 메시지</h3>
+    <div class="btn-row">
+      <div class="btn-demo btn-gray">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+      </div>
+      <div class="btn-label">
+        <strong>음성 녹음 시작</strong>
+        <span>채팅 입력란 왼쪽의 마이크 버튼을 클릭합니다.</span>
+      </div>
+      <span class="shortcut">Ctrl+M</span>
+    </div>
+    <div class="btn-row">
+      <div class="btn-demo btn-red" style="animation: pulse-recording 1.5s ease-in-out infinite;">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+      </div>
+      <div class="btn-label">
+        <strong>녹음 중</strong>
+        <span>빨간 배경 + 깜빡임. 녹음 시간이 "N초"로 표시됩니다. 다시 클릭하면 녹음 종료 & 전송.</span>
+      </div>
+      <span class="shortcut">Ctrl+M</span>
+    </div>
+    <style>@keyframes pulse-recording { 0%,100%{opacity:1;} 50%{opacity:0.5;} }</style>
+
+    <p>음성 메시지의 특징:</p>
+    <ul>
+      <li><strong>실시간 음성 인식:</strong> 녹음 중 인식된 텍스트가 채팅 입력란과 미리보기 영역에 실시간 표시</li>
+      <li><strong>자동 변환:</strong> 서버에서 WebM → MP3 자동 변환 후 저장</li>
+      <li><strong>재생:</strong> 음성 메시지의 ▶ 버튼으로 재생, ⏸ 버튼으로 일시정지</li>
+      <li><strong>전사 텍스트:</strong> 음성 인식 결과가 메시지 하단에 이탤릭체로 표시</li>
+    </ul>
+    <div class="note-box warning">
+      <strong>마이크 없음:</strong> 마이크가 감지되지 않으면 녹음 버튼이 비활성화되고 "마이크 없음" 메시지가 표시됩니다.
+    </div>
+
+    <h3 id="sec-chat-search">6-3. 채팅 검색</h3>
+    <p>채팅 패널 상단의 검색창에 키워드를 입력하면 메시지 내용, 발신자 이름, 음성 전사 텍스트에서 실시간 필터링됩니다.</p>
+
+    <h3 id="sec-chat-export">6-4. 채팅 내보내기</h3>
+    <p>채팅 패널 상단 우측에 내보내기 버튼이 있습니다:</p>
+    <ul>
+      <li><strong>JSON 버튼:</strong> 채팅 기록을 JSON 파일로 다운로드. 시간, 사용자, 유형, 메시지, 녹음시간, 음성인식텍스트, 오디오URL 포함</li>
+      <li><strong>CSV 버튼:</strong> 동일 내용을 CSV(엑셀 호환) 형식으로 다운로드</li>
+    </ul>
+
+    <h3 id="sec-chat-minutes">6-5. 회의록 생성</h3>
+    <p>채팅 패널 상단의 <strong>"회의록"</strong> 버튼을 클릭하면:</p>
+    <ol>
+      <li>채팅 내용 + 실시간 전사 내용을 결합한 마크다운 파일이 자동 생성됩니다</li>
+      <li>회의 정보 (방 ID, 작성자, 작성일시, 참가자 목록) 포함</li>
+      <li>서버에 저장 후 자동 다운로드됩니다</li>
+    </ol>
+    <p>회의록에 포함되는 정보:</p>
+    <ul>
+      <li>회의 정보 (방 ID, 작성자, 일시, 참가자)</li>
+      <li>채팅 내용 (시간별 텍스트 메시지 + 음성 전사)</li>
+      <li>실시간 전사 내용 (발화자별 시간순 기록)</li>
+    </ul>
+  </section>
+
+
+  <!-- ═══ 7. 실시간 전사 패널 ═══ -->
+  <section class="section" id="sec-transcript">
+    <h2>
+      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      7. 실시간 전사 패널 상세
+    </h2>
+    <p>실시간 전사(STT) 기능은 회의 참가자의 음성을 자동으로 텍스트로 변환하여 패널에 표시하고, 다른 참가자에게도 공유합니다.</p>
+
+    <h3>전사 시작/중지</h3>
+    <ul>
+      <li>전사 패널 하단의 <strong>"전사 시작"</strong> (노란 버튼) 클릭 → 음성 인식 시작</li>
+      <li><strong>"전사 중지"</strong> (회색 버튼) 클릭 → 음성 인식 중지</li>
+      <li>단축키: <span class="shortcut">Ctrl+B</span></li>
+    </ul>
+
+    <h3>전사 패널 구성</h3>
+    <ul>
+      <li><strong>발화 기록:</strong> 발화자 이름(노란색), 시간, 인식된 텍스트가 시간순으로 표시</li>
+      <li><strong>인식 중 표시:</strong> 현재 인식 중인 텍스트가 노란색 배경에 이탤릭체로 "인식중..." 뱃지와 함께 표시</li>
+      <li><strong>지우기 버튼:</strong> 전사 내용 전체를 초기화</li>
+      <li><strong>자동 스크롤:</strong> 새 항목이 추가되면 자동으로 하단으로 스크롤</li>
+    </ul>
+
+    <h3>작동 방식</h3>
+    <ul>
+      <li>브라우저의 Web Speech API를 사용하여 한국어(ko-KR)로 음성 인식</li>
+      <li>같은 발화자의 연속된 발화는 자동으로 결합</li>
+      <li>중복된 텍스트는 자동으로 필터링</li>
+      <li>전사 내용은 실시간으로 같은 방의 모든 참가자에게 전송</li>
+    </ul>
+    <div class="note-box info">
+      <strong>참고:</strong> 전사 시작 시 자동으로 전사 패널이 열리며, 모바일에서는 채팅 패널이 자동으로 닫힙니다.
+    </div>
+    <div class="note-box tip">
+      <strong>헤더 상태:</strong> 전사가 활성화되면 상단 헤더에 녹색 깜빡이는 "전사중" 표시가 나타납니다. 참가자 목록에서도 누가 전사 중인지 확인할 수 있습니다.
+    </div>
+  </section>
+
+
+  <!-- ═══ 8. 프레젠테이션 모드 ═══ -->
+  <section class="section" id="sec-presentation">
+    <h2>
+      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+      8. 프레젠테이션 모드 상세
+    </h2>
+
+    <h3 id="sec-pres-start">8-1. 프레젠테이션 시작</h3>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="step-num">STEP 1</span>컨트롤바의<br>파일 버튼 클릭</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><span class="step-num">STEP 2</span>파일 선택<br><small style="color:#94a3b8">(복수 선택 가능)</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><span class="step-num">STEP 3</span>서버에 업로드</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><span class="step-num">STEP 4</span>프레젠테이션<br>자동 시작</div>
+    </div>
+    <div class="note-box tip">
+      <strong>발표자 인물 영상 자동 표시:</strong> 프레젠테이션이 시작되면 발표자의 카메라 영상이 메인 화면 좌측 상단에 타일 크기로 자동 오버레이됩니다. 이 오버레이는 모든 참가자 화면에 동기화되며, 드래그하여 위치를 변경하거나 ✕ 버튼으로 해제할 수 있습니다.
+    </div>
+
+    <h3 id="sec-pres-controls">8-2. 발표자 컨트롤 (화면 하단)</h3>
+    <p>프레젠테이션 중 발표자에게 다음 컨트롤이 표시됩니다:</p>
+
+    <h4>페이지 탐색 (파일이 2개 이상일 때)</h4>
+    <div class="btn-row">
+      <div style="display:flex; align-items:center; gap:6px; background:rgba(0,0,0,0.7); border-radius:10px; padding:8px 12px;">
+        <div class="btn-demo btn-gray" style="width:32px; height:32px; background:transparent;">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px; height:16px;"><path d="M15 19l-7-7 7-7"/></svg>
+        </div>
+        <span style="color:white; font-size:0.85rem;">1 / 3</span>
+        <div class="btn-demo btn-gray" style="width:32px; height:32px; background:transparent;">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px; height:16px;"><path d="M9 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+      <div class="btn-label">
+        <strong>이전/다음 페이지</strong>
+        <span>← / → 화살표 키로도 조작 가능</span>
+      </div>
+    </div>
+
+    <h4>줌 컨트롤</h4>
+    <div class="btn-row">
+      <div style="display:flex; align-items:center; gap:6px; background:rgba(0,0,0,0.7); border-radius:10px; padding:8px 12px;">
+        <div class="btn-demo btn-gray" style="width:32px; height:32px; background:transparent;">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px; height:16px;"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM13 10H7"/></svg>
+        </div>
+        <span style="color:white; font-size:0.75rem;">100%</span>
+        <div class="btn-demo btn-gray" style="width:32px; height:32px; background:transparent;">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px; height:16px;"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
+        </div>
+        <div class="btn-demo btn-gray" style="width:32px; height:32px; background:transparent;">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px; height:14px;"><path d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+        </div>
+      </div>
+      <div class="btn-label">
+        <strong>축소 / 확대 / 원본 크기</strong>
+        <span>50%~300% 범위. Ctrl+- / Ctrl++ 키로도 조작 가능. 마지막 아이콘은 100%로 초기화.</span>
+      </div>
+    </div>
+
+    <h4>프레젠테이션 종료</h4>
+    <div class="btn-row">
+      <button style="background:#dc2626cc; color:white; border:none; padding:8px 16px; border-radius:10px; font-size:0.85rem; cursor:default;">종료</button>
+      <div class="btn-label">
+        <strong>종료 버튼</strong>
+        <span>Esc 키로도 종료 가능. 프레젠테이션이 종료되면 카메라 영상이 다시 메인에 표시됩니다.</span>
+      </div>
+    </div>
+
+    <h3 id="sec-pres-cursor">8-3. 발표자 커서</h3>
+    <p>발표자가 프레젠테이션 위에서 마우스를 움직이면:</p>
+    <ul>
+      <li>마우스 위치가 실시간으로 다른 참가자에게 전송됩니다</li>
+      <li>참가자 화면에 <span style="color:#f97316;">주황색 원</span>으로 커서가 표시됩니다</li>
+      <li>드래그(클릭+이동) 시 <span style="color:#3b82f6;">파란색 선택 영역</span>이 표시됩니다</li>
+      <li>커서가 5초간 움직이지 않으면 자동으로 숨겨집니다</li>
+    </ul>
+
+    <h3 id="sec-pres-viewer">8-4. 참가자(시청자) 화면</h3>
+    <ul>
+      <li>발표자의 화면이 정확하게 미러링됩니다 (같은 줌, 같은 스크롤 위치)</li>
+      <li>시청자의 화면 크기에 맞게 자동으로 CSS 스케일링됩니다</li>
+      <li>PDF/HTML 파일의 스크롤 위치도 발표자와 동기화됩니다</li>
+      <li>현재 페이지 번호가 하단에 "1 / 3" 형태로 표시됩니다</li>
+      <li>시청자는 프레젠테이션 콘텐츠를 직접 스크롤하거나 조작할 수 없습니다</li>
+    </ul>
+
+    <h3 id="sec-pres-formats">8-5. 지원 파일 형식</h3>
+    <table class="shortcut-table">
+      <thead>
+        <tr><th>형식</th><th>확장자</th><th>미리보기 방법</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>이미지</td><td>PNG, JPG, JPEG, GIF, WebP, SVG, BMP</td><td>인라인 이미지 표시 (줌 가능)</td></tr>
+        <tr><td>PDF</td><td>.pdf</td><td>iframe으로 PDF 뷰어 표시</td></tr>
+        <tr><td>HTML</td><td>.html, .htm</td><td>iframe으로 렌더링</td></tr>
+        <tr><td>텍스트</td><td>.txt, .md, .csv</td><td>iframe으로 텍스트 표시</td></tr>
+        <tr><td>Office 문서</td><td>.doc, .docx, .xls, .xlsx, .ppt, .pptx</td><td>미리보기 불가 &mdash; 다운로드 링크 제공</td></tr>
+        <tr><td>기타</td><td>모든 형식</td><td>다운로드 링크 제공</td></tr>
+      </tbody>
+    </table>
+    <div class="note-box warning">
+      <strong>파일 크기 제한:</strong> 업로드 파일은 최대 50MB까지 지원됩니다. 한 번에 최대 50개 파일을 업로드할 수 있습니다.
+    </div>
+  </section>
+
+
+  <!-- ═══ 9. 가상 배경 상세 ═══ -->
+  <section class="section" id="sec-vbg-detail">
+    <h2>
+      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      9. 가상 배경 상세
+    </h2>
+    <p>MediaPipe Selfie Segmentation AI를 사용하여 실시간으로 인물과 배경을 분리하고, 원하는 배경을 합성합니다.</p>
+
+    <h3>프리셋 배경 (내장)</h3>
+    <table class="shortcut-table">
+      <thead>
+        <tr><th>이름</th><th>종류</th><th>설명</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>흐리게</td><td>블러</td><td>실제 배경을 15px 가우시안 블러로 흐리게 처리</td></tr>
+        <tr><td>서재</td><td>이미지</td><td>도서관/서재 배경 이미지로 교체</td></tr>
+        <tr><td>거실</td><td>이미지</td><td>거실 인테리어 배경 이미지로 교체</td></tr>
+        <tr><td>사무실</td><td>이미지</td><td>사무실 배경 이미지로 교체</td></tr>
+      </tbody>
+    </table>
+
+    <h3>커스텀 배경 업로드</h3>
+    <ul>
+      <li>배경 선택 팝업 하단의 <strong>"이미지 업로드"</strong> 클릭</li>
+      <li>5MB 이하의 이미지 파일 선택 (JPEG, PNG 등)</li>
+      <li>업로드한 배경은 프리셋 목록에 추가되어 재사용 가능</li>
+    </ul>
+
+    <h3>주의사항</h3>
+    <ul>
+      <li>가상 배경 사용 시 CPU 사용량이 증가합니다</li>
+      <li>후면 카메라(모바일)에서는 자동으로 비활성화됩니다</li>
+      <li>전면 카메라로 복귀 시 이전에 사용하던 가상 배경이 자동 복원됩니다</li>
+      <li>Chrome/Edge 브라우저에서 최적의 성능을 제공합니다</li>
+    </ul>
+  </section>
+
+
+  <!-- ═══ 10. 화면 공유 상세 ═══ -->
+  <section class="section" id="sec-screen-share">
+    <h2>
+      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+      10. 화면 공유 상세
+    </h2>
+    <p>자신의 데스크탑 화면, 특정 애플리케이션 창, 또는 브라우저 탭을 다른 참가자에게 실시간 공유합니다.</p>
+
+    <h3>화면 공유 시작</h3>
+    <ol>
+      <li>컨트롤 바의 화면 공유 버튼 클릭 (또는 <span class="shortcut">Ctrl+E</span>)</li>
+      <li>브라우저 화면 선택 대화상자에서 공유할 화면/창/탭 선택</li>
+      <li>공유가 시작되면 메인 비디오 영역에 공유 화면이 표시됩니다</li>
+      <li>하단에 "화면 공유중 — {이름}" 뱃지가 표시됩니다</li>
+      <li><strong>공유자의 인물 영상이 메인 화면 좌측 상단에 자동으로 오버레이</strong>됩니다 (모든 참가자에게 동기화)</li>
+    </ol>
+
+    <h3>화면 공유 중지</h3>
+    <ul>
+      <li>화면 공유 버튼을 다시 클릭</li>
+      <li>또는 브라우저의 "공유 중지" 버튼 클릭</li>
+      <li>중지 후 카메라 영상이 자동으로 메인 화면에 복원됩니다</li>
+    </ul>
+
+    <h3>화면 공유 수신 (다른 참가자의 화면)</h3>
+    <ul>
+      <li>다른 참가자의 공유 화면이 메인 영역에 자동 표시됩니다</li>
+      <li>공유자의 이름이 "화면 공유중 — {이름}" 뱃지로 표시됩니다</li>
+      <li><strong>공유자의 인물(카메라) 영상이 메인 화면 좌측 상단에 자동 오버레이</strong>됩니다</li>
+      <li>좌측 참가자 패널의 타일에서도 공유자의 카메라 영상이 계속 표시됩니다</li>
+      <li>타일에 녹색 "공유" 뱃지가 표시됩니다</li>
+    </ul>
+    <div class="note-box info">
+      <strong>참고:</strong> 화면 공유는 카메라 영상과 별도로 전송됩니다. 공유 중에도 좌측 패널 타일과 메인 오버레이에서 얼굴을 볼 수 있습니다.
+    </div>
+  </section>
+
+
+  <!-- ═══ 11. 관리자 페이지 ═══ -->
+  <section class="section" id="sec-admin">
+    <h2>
+      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      11. 관리자 페이지
+    </h2>
+    <p>관리자 페이지에서는 서버에 저장된 모든 방의 채팅 기록을 조회하고 관리할 수 있습니다.</p>
+
+    <h3>화면 구성</h3>
+    <ul>
+      <li><strong>좌측: 방 목록</strong> &mdash; 채팅 기록이 있는 모든 방의 목록. 방 ID, 메시지 수 표시</li>
+      <li><strong>우측: 채팅 기록</strong> &mdash; 선택한 방의 메시지 상세 내용</li>
+    </ul>
+
+    <h3>기능</h3>
+    <ul>
+      <li><strong>새로고침:</strong> 방 목록을 서버에서 다시 가져옵니다</li>
+      <li><strong>방 선택:</strong> 방을 클릭하면 해당 방의 채팅 기록이 우측에 표시됩니다</li>
+      <li><strong>삭제:</strong> 방의 "삭제" 버튼을 누르면 해당 방의 모든 채팅 기록이 삭제됩니다 (확인 대화상자 표시)</li>
+      <li><strong>음성 재생:</strong> 음성 메시지의 "재생" 버튼으로 오디오를 들을 수 있습니다</li>
+      <li><strong>돌아가기:</strong> 상단의 "돌아가기" 버튼으로 로비로 복귀</li>
+    </ul>
+
+    <h3>메시지 표시</h3>
+    <ul>
+      <li>발신자 이름(파란색), 날짜/시간, 유형 뱃지(<span class="badge badge-text">텍스트</span> 또는 <span class="badge badge-voice">음성</span>)</li>
+      <li>텍스트 메시지: 내용 직접 표시</li>
+      <li>음성 메시지: 전사 텍스트(이탤릭) + 재생/정지 버튼</li>
+    </ul>
+  </section>
+
+
+  <!-- ═══ 12. 키보드 단축키 ═══ -->
+  <section class="section" id="sec-shortcuts">
+    <h2>
+      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      12. 키보드 단축키
+    </h2>
+    <p>회의실 안에서 사용 가능한 단축키입니다. 입력란(INPUT/TEXTAREA)에 포커스가 있을 때는 작동하지 않습니다.</p>
+
+    <table class="shortcut-table">
+      <thead>
+        <tr><th>단축키</th><th>기능</th><th>설명</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="key">Space</span></td><td>음소거 토글</td><td>마이크 켜기/끄기</td></tr>
+        <tr><td><span class="key">Ctrl</span>+<span class="key">D</span></td><td>카메라 토글</td><td>카메라 켜기/끄기</td></tr>
+        <tr><td><span class="key">Ctrl</span>+<span class="key">E</span></td><td>화면 공유 토글</td><td>화면 공유 시작/중지</td></tr>
+        <tr><td><span class="key">Ctrl</span>+<span class="key">M</span></td><td>음성 녹음 토글</td><td>채팅 패널을 열고 음성 녹음 시작/중지</td></tr>
+        <tr><td><span class="key">Ctrl</span>+<span class="key">B</span></td><td>실시간 전사 토글</td><td>전사 패널을 열고 음성 인식 시작/중지</td></tr>
+        <tr><td colspan="3" style="padding-top:20px; font-weight:600; color:#a5b4fc;">프레젠테이션 모드 (발표자만)</td></tr>
+        <tr><td><span class="key">←</span></td><td>이전 페이지</td><td>프레젠테이션 이전 파일로 이동</td></tr>
+        <tr><td><span class="key">→</span></td><td>다음 페이지</td><td>프레젠테이션 다음 파일로 이동</td></tr>
+        <tr><td><span class="key">Ctrl</span>+<span class="key">+</span></td><td>확대</td><td>25%씩 확대 (최대 300%)</td></tr>
+        <tr><td><span class="key">Ctrl</span>+<span class="key">-</span></td><td>축소</td><td>25%씩 축소 (최소 50%)</td></tr>
+        <tr><td><span class="key">Esc</span></td><td>프레젠테이션 종료</td><td>프레젠테이션 모드를 종료하고 카메라 화면으로 복귀</td></tr>
+      </tbody>
+    </table>
+    <div class="note-box info">
+      <strong>macOS 사용자:</strong> Ctrl 대신 ⌘(Command) 키를 사용하세요.
+    </div>
+  </section>
+
+
+  <!-- ═══ 13. 모바일 사용법 ═══ -->
+  <section class="section" id="sec-mobile">
+    <h2>
+      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+      13. 모바일 사용법
+    </h2>
+    <p>이 앱은 모바일 브라우저에 최적화되어 있습니다 (Android, iPhone, iPad).</p>
+
+    <h3>모바일 전용 기능</h3>
+    <ul>
+      <li><strong>카메라 전환 버튼:</strong> 전면/후면 카메라를 전환하는 별도 버튼이 컨트롤 바에 추가됩니다</li>
+      <li><strong>컨트롤 바 접기:</strong> 아래쪽 화살표(▼) 버튼으로 컨트롤 바를 접어 비디오 영역을 최대화할 수 있습니다</li>
+      <li><strong>비디오 그리드:</strong> 모바일에서는 자동으로 1열 레이아웃으로 전환됩니다</li>
+      <li><strong>사이드 패널:</strong> 채팅/참가자/전사 패널이 전체 화면으로 열립니다</li>
+    </ul>
+
+    <h3>터치 제스처</h3>
+    <ul>
+      <li><strong>아래로 스와이프:</strong> 사이드 패널(채팅, 참가자, 전사) 위에서 아래로 80px 이상 스와이프하면 패널이 닫힙니다</li>
+    </ul>
+
+    <h3>모바일 배려 동작</h3>
+    <ul>
+      <li>채팅과 전사 패널은 동시에 열 수 없습니다 (한쪽을 열면 다른 쪽이 자동으로 닫힘)</li>
+      <li>화면 해상도에 따라 비디오 품질이 자동 조절됩니다 (최대 1280x720, 24~30fps)</li>
+      <li>후면 카메라 사용 시 가상 배경이 자동 비활성화되고, 전면으로 복귀 시 자동 복원됩니다</li>
+    </ul>
+    <div class="note-box tip">
+      <strong>최적 환경:</strong> 모바일에서는 Chrome (Android) 또는 Safari (iOS)를 사용하세요.
+    </div>
+  </section>
+
+
+  <!-- ═══ 14. 문제 해결 ═══ -->
+  <section class="section" id="sec-troubleshooting">
+    <h2>
+      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      14. 문제 해결
+    </h2>
+
+    <h3>카메라/마이크가 작동하지 않아요</h3>
+    <ul>
+      <li>브라우저 주소창 왼쪽의 자물쇠/카메라 아이콘을 클릭하여 카메라/마이크 권한을 "허용"으로 변경하세요</li>
+      <li>다른 앱(Zoom, Teams 등)이 카메라를 사용 중이 아닌지 확인하세요</li>
+      <li>브라우저를 새로고침하거나 재시작해 보세요</li>
+    </ul>
+
+    <h3>음성 인식(전사)이 작동하지 않아요</h3>
+    <ul>
+      <li>Chrome 또는 Edge 브라우저를 사용하고 있는지 확인하세요 (Web Speech API 지원 필수)</li>
+      <li>Firefox, Safari에서는 음성 인식 기능이 제한됩니다</li>
+      <li>마이크 권한이 허용되어 있는지 확인하세요</li>
+      <li>인터넷 연결을 확인하세요 (음성 인식은 클라우드 서버를 사용합니다)</li>
+    </ul>
+
+    <h3>영상/음성이 끊겨요</h3>
+    <ul>
+      <li>네트워크 연결 상태를 확인하세요</li>
+      <li>Wi-Fi 대신 유선 연결을 사용해 보세요</li>
+      <li>가상 배경을 사용 중이라면 해제하여 CPU 부하를 줄이세요</li>
+      <li>다른 브라우저 탭이나 애플리케이션을 닫아 보세요</li>
+    </ul>
+
+    <h3>가상 배경이 제대로 적용되지 않아요</h3>
+    <ul>
+      <li>최신 Chrome 또는 Edge 브라우저를 사용하세요</li>
+      <li>조명이 충분한 환경에서 사용하면 인물 분리 품질이 향상됩니다</li>
+      <li>커스텀 배경 이미지는 5MB 이하여야 합니다</li>
+      <li>GPU 가속이 활성화되어 있는지 확인하세요 (chrome://flags → GPU rasterization)</li>
+    </ul>
+
+    <h3>음성 메시지가 재생되지 않아요</h3>
+    <ul>
+      <li>서버에 ffmpeg가 설치되어 있어야 음성 메시지가 MP3로 변환됩니다</li>
+      <li>ffmpeg가 없으면 콘솔에 "[MP3] ffmpeg not found" 경고가 표시됩니다</li>
+    </ul>
+
+    <h3>화면 공유가 되지 않아요</h3>
+    <ul>
+      <li>macOS에서는 시스템 환경설정 → 보안 및 개인정보보호 → 화면 기록에서 브라우저를 허용해야 합니다</li>
+      <li>일부 기업 보안 정책에서 화면 공유를 차단할 수 있습니다</li>
+    </ul>
+
+    <h3>"녹음 데이터가 비어 있습니다" 오류</h3>
+    <ul>
+      <li>마이크가 제대로 연결되어 있는지 확인하세요</li>
+      <li>브라우저 마이크 권한을 확인하세요</li>
+      <li>다른 앱이 마이크를 독점 사용하고 있지 않은지 확인하세요</li>
+    </ul>
+  </section>
+
+
+  <!-- ═══ Footer ═══ -->
+  <footer style="text-align:center; padding:40px 20px; color:#64748b; font-size:0.85rem;">
+    <p>화상회의 웹앱 사용자 설명서 &bull; Version 1.0</p>
+    <p style="margin-top:6px;">WebRTC Video Conference &bull; 2026</p>
+    <p style="margin-top:12px;">
+      <a href="#sec-overview" style="color:#60a5fa; text-decoration:none;">↑ 맨 위로 돌아가기</a>
+    </p>
+  </footer>
+
+</div>
+
+<script>
+  function toggleTocMobile() {
+    document.getElementById('tocSidebar').classList.toggle('open');
+    document.getElementById('tocOverlay').classList.toggle('open');
+  }
+  function closeTocMobile() {
+    document.getElementById('tocSidebar').classList.remove('open');
+    document.getElementById('tocOverlay').classList.remove('open');
+  }
+
+  // Highlight current section in TOC
+  (function() {
+    const links = document.querySelectorAll('.toc a');
+    const sections = [];
+    links.forEach(function(link) {
+      const id = link.getAttribute('href')?.replace('#', '');
+      if (id) {
+        const el = document.getElementById(id);
+        if (el) sections.push({ el: el, link: link });
+      }
+    });
+
+    function highlightCurrent() {
+      let current = null;
+      for (let i = sections.length - 1; i >= 0; i--) {
+        if (sections[i].el.getBoundingClientRect().top <= 80) {
+          current = sections[i];
+          break;
+        }
+      }
+      links.forEach(function(l) { l.style.color = ''; l.style.fontWeight = ''; });
+      if (current) {
+        current.link.style.color = '#60a5fa';
+      }
+    }
+
+    window.addEventListener('scroll', highlightCurrent, { passive: true });
+    highlightCurrent();
+  })();
+</script>
+
+</body>
+</html>

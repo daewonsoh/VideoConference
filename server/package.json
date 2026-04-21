@@ -1,0 +1,19 @@
+{
+  "name": "video-conference-server",
+  "version": "1.0.0",
+  "description": "WebRTC video conference signaling server",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "build": "npm run build",
+    "dev": "node --watch index.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.6.0",
+    "cors": "^2.8.5",
+    "express": "^4.22.0",
+    "multer": "^2.1.1",
+    "socket.io": "^4.8.0",
+    "uuid": "^11.1.0"
+  }
+}
